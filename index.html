@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FriendFinder — Meet People Near You</title>
+  <meta name="description" content="Discover real connections with people near you. Join FriendFinder today.">
+  <meta name="theme-color" content="#667eea">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --p1: #667eea;
+      --p2: #764ba2;
+      --warm: #ff6b6b;
+      --warm2: #ffa07a;
+      --bg: #0a0a14;
+      --card: rgba(255,255,255,0.05);
+      --text: #f0eeff;
+      --muted: rgba(240,238,255,0.55);
+      --grad: linear-gradient(135deg, var(--p1), var(--p2));
+      --grad-warm: linear-gradient(135deg, var(--warm), var(--warm2));
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background ── */
+    .bg-layer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(102,126,234,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255,107,107,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 60% 30%, rgba(118,75,162,0.14) 0%, transparent 50%);
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 300px; height: 300px; background: rgba(102,126,234,0.15); top: -80px; left: -80px; animation-duration: 16s; }
+    .orb2 { width: 200px; height: 200px; background: rgba(255,107,107,0.12); bottom: 10%; right: -60px; animation-duration: 12s; animation-delay: -4s; }
+    .orb3 { width: 160px; height: 160px; background: rgba(118,75,162,0.18); top: 40%; left: 60%; animation-duration: 18s; animation-delay: -8s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    /* ── Wrapper ── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 480px; margin: 0 auto;
+      padding: 0 24px;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* ── Nav ── */
+    nav {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 0 0;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .logo-heart {
+      width: 36px; height: 36px; background: var(--grad);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      width: 100%; text-align: center;
+      padding: 52px 0 36px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(102,126,234,0.15); border: 1px solid rgba(102,126,234,0.3);
+      border-radius: 30px; padding: 6px 16px; margin-bottom: 24px;
+      font-size: 12px; font-weight: 500; color: var(--p1); letter-spacing: 0.5px;
+    }
+    .hero-eyebrow span { width: 6px; height: 6px; background: var(--p1); border-radius: 50%; animation: blink 1.6s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 10vw, 52px);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: 18px;
+      letter-spacing: -1px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: var(--grad-warm);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 16px; color: var(--muted); line-height: 1.7;
+      max-width: 340px; margin: 0 auto 36px;
+    }
+
+    /* ── CTA Button ── */
+    .cta-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; max-width: 340px;
+      padding: 18px 28px;
+      background: var(--grad);
+      color: white; font-family: 'DM Sans', sans-serif;
+      font-size: 17px; font-weight: 600;
+      border: none; border-radius: 18px; cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 12px 40px rgba(102,126,234,0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .cta-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      border-radius: inherit;
+    }
+    .cta-btn:hover { transform: translateY(-3px); box-shadow: 0 18px 50px rgba(102,126,234,0.55); }
+    .cta-btn:active { transform: translateY(0); }
+    .cta-arrow { font-size: 20px; transition: transform 0.2s; }
+    .cta-btn:hover .cta-arrow { transform: translateX(4px); }
+
+    .cta-note {
+      margin-top: 14px; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* ── Phone mockup ── */
+    .phone-wrap {
+      width: 100%; max-width: 260px;
+      margin: 44px auto 0;
+      animation: fadeUp 1s 0.3s ease both;
+      position: relative;
+    }
+    .phone-frame {
+      background: linear-gradient(145deg, #1e1e35, #12121f);
+      border-radius: 40px;
+      padding: 12px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08),
+        0 30px 80px rgba(0,0,0,0.6),
+        0 0 60px rgba(102,126,234,0.2);
+    }
+    .phone-screen {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 30px;
+      aspect-ratio: 9/19;
+      overflow: hidden;
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px 20px;
+    }
+    .phone-screen-inner { text-align: center; }
+    .phone-logo-icon {
+      width: 56px; height: 56px; background: rgba(255,255,255,0.2);
+      border-radius: 18px; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .phone-screen h3 {
+      font-family: 'Playfair Display', serif; font-size: 22px; color: white; margin-bottom: 6px;
+    }
+    .phone-screen p { font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+    /* Fake cards on phone */
+    .phone-cards { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .phone-card {
+      background: rgba(255,255,255,0.15); border-radius: 12px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+      backdrop-filter: blur(10px);
+    }
+    .phone-card-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .phone-card-info { flex: 1; }
+    .phone-card-name { font-size: 12px; font-weight: 600; color: white; }
+    .phone-card-dist { font-size: 10px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+    .phone-heart { font-size: 16px; }
+
+    /* Floating badge */
+    .phone-badge {
+      position: absolute; top: -14px; right: -14px;
+      background: var(--grad-warm); color: white;
+      font-size: 11px; font-weight: 700; padding: 6px 12px;
+      border-radius: 30px; white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(255,107,107,0.5);
+      animation: bob 3s ease-in-out infinite;
+    }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    /* ── Features ── */
+    .features {
+      width: 100%; margin-top: 56px;
+      animation: fadeUp 1s 0.5s ease both;
+    }
+    .features-title {
+      text-align: center; font-size: 13px; font-weight: 500;
+      color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .feature-card {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px; padding: 20px 16px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .feature-card:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
+    .feature-icon {
+      font-size: 24px; margin-bottom: 10px;
+      display: block;
+    }
+    .feature-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+    .feature-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ── Install Guide ── */
+    .install-section {
+      width: 100%; margin-top: 48px;
+      background: var(--card); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 24px; padding: 28px 22px;
+      animation: fadeUp 1s 0.7s ease both;
+    }
+    .install-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; margin-bottom: 6px;
+    }
+    .install-sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+    .install-steps { display: flex; flex-direction: column; gap: 14px; }
+    .install-step { display: flex; align-items: flex-start; gap: 14px; }
+    .step-num {
+      width: 28px; height: 28px; flex-shrink: 0;
+      background: var(--grad); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: white;
+    }
+    .step-text { padding-top: 4px; }
+    .step-text strong { font-size: 14px; display: block; margin-bottom: 2px; }
+    .step-text span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ── Bottom CTA ── */
+    .bottom-cta {
+      width: 100%; margin-top: 48px; margin-bottom: 56px;
+      text-align: center;
+      animation: fadeUp 1s 0.9s ease both;
+    }
+    .bottom-cta h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 900; margin-bottom: 10px; line-height: 1.2;
+    }
+    .bottom-cta p { font-size: 14px; color: var(--muted); margin-bottom: 26px; }
+
+    /* ── Stats row ── */
+    .stats {
+      width: 100%; display: flex; justify-content: center; gap: 32px;
+      margin-top: 32px; margin-bottom: 48px;
+      animation: fadeUp 1s 0.6s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 900;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Footer ── */
+    footer {
+      width: 100%; text-align: center; padding-bottom: 32px;
+      font-size: 12px; color: rgba(240,238,255,0.3);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Pulse ring on CTA ── */
+    .cta-wrap { position: relative; width: 100%; max-width: 340px; }
+    .pulse-ring {
+      position: absolute; inset: -6px;
+      border-radius: 24px;
+      border: 2px solid rgba(102,126,234,0.35);
+      animation: pulse-ring 2.5s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse-ring {
+      0%   { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.07); }
+    }
+
+    /* Mobile safe area */
+    @supports (padding-bottom: env(safe-area-inset-bottom)) {
+      footer { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="wrapper">
+    <nav>
+      <div class="logo">
+        <div class="logo-heart">💗</div>
+        FriendFinder
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <span></span> Now available near you
+      </div>
+      <h1>Find real<br>connections <em>nearby</em></h1>
+      <p class="hero-sub">Discover people who share your vibe, just around the corner. No bots. Voice-verified profiles only.</p>
+
+      <div class="cta-wrap">
+        <div class="pulse-ring"></div>
+        <a href="https://script.google.com/macros/s/AKfycbxAk7jQUekadVltDPASpLc2udjZCQ9SXspBgSdG-tWdA_MU2P5g0FHPNAFdPkrUNgV0/exec"
+           class="cta-btn" id="launchBtn" target="_blank" rel="noopener">
+          <span>💗 Open FriendFinder</span>
+          <span class="cta-arrow">→</span>
+        </a>
+      </div>
+      <p class="cta-note">🔒 Free to use &nbsp;·&nbsp; No app store needed</p>
+    </div>
+
+    <!-- Phone mockup -->
+    <div class="phone-wrap">
+      <div class="phone-badge">💕 New matches today!</div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-screen-inner">
+            <div class="phone-logo-icon">💗</div>
+            <h3>FriendFinder</h3>
+            <p>People near you</p>
+          </div>
+          <div class="phone-cards">
+            <div class="phone-card">
+              <svg class="phone-card-avatar" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="rgba(255,160,122,0.6)"/><circle cx="18" cy="14" r="7" fill="rgba(255,255,255,0.5)"/><ellipse cx="18" cy="32" rx="11" ry="8" fill="rgba(255,255,255,0.3)"/></svg>
+              <div class="phone-card-info">
+                <div class="phone-card-name">Sarah, 24</div>
+                <div class="phone-card-dist">📍 1.2 km away</div>
+              </div>
+              <span class="phone-heart">❤️</span>
+            </div>
+            <div class="phone-card">
+              <svg class="phone-card-avatar" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="rgba(102,126,234,0.6)"/><circle cx="18" cy="14" r="7" fill="rgba(255,255,255,0.5)"/><ellipse cx="18" cy="32" rx="11" ry="8" fill="rgba(255,255,255,0.3)"/></svg>
+              <div class="phone-card-info">
+                <div class="phone-card-name">James, 27</div>
+                <div class="phone-card-dist">📍 2.8 km away</div>
+              </div>
+              <span class="phone-heart">💜</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Voice Verified</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Free</div>
+        <div class="stat-label">No hidden fees</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Local</div>
+        <div class="stat-label">Near you always</div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="features">
+      <p class="features-title">Why FriendFinder</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">🎙</span>
+          <h4>Voice Verified</h4>
+          <p>Every profile includes a real voice intro — no fakes.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📍</span>
+          <h4>Nearby First</h4>
+          <p>See people within your area. Real meetups, not just chats.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">💬</span>
+          <h4>Real Messaging</h4>
+          <p>Chat, send photos and voice notes once you match.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🛡</span>
+          <h4>Safe & Reported</h4>
+          <p>Block and report bad actors. Community-protected.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Install guide -->
+    <div class="install-section">
+      <h3 class="install-title">Add to your home screen</h3>
+      <p class="install-sub">Use FriendFinder like a real app — tap once from your home screen, no app store needed.</p>
+      <div class="install-steps">
+        <div class="install-step">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <strong>Tap "Open FriendFinder" above</strong>
+            <span>The app will open in your browser (Chrome recommended).</span>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <strong>Tap the ⋮ menu (top right)</strong>
+            <span>In Chrome, tap the three-dot menu at the top right of the screen.</span>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <strong>Select "Add to Home screen"</strong>
+            <span>Tap it, then confirm. Done! FriendFinder now lives on your home screen.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="bottom-cta">
+      <h2>Ready to meet<br>someone nearby?</h2>
+      <p>Join hundreds of real people already connecting.</p>
+      <div class="cta-wrap" style="margin: 0 auto;">
+        <a href="https://script.google.com/macros/s/AKfycbxAk7jQUekadVltDPASpLc2udjZCQ9SXspBgSdG-tWdA_MU2P5g0FHPNAFdPkrUNgV0/exec"
+           class="cta-btn" target="_blank" rel="noopener">
+          <span>💗 Get Started Free</span>
+          <span class="cta-arrow">→</span>
+        </a>
+      </div>
+    </div>
+
+    <footer>© 2026 FriendFinder · Made with 💗</footer>
+  </div>
+
+  <script>
+    // On mobile, try to force browser open instead of Drive app
+    document.querySelectorAll('.cta-btn').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        var url = this.href;
+        // Try window.open with _blank to force browser context
+        var opened = window.open(url, '_blank');
+        if (!opened || opened.closed || typeof opened.closed === 'undefined') {
+          // Fallback: direct navigation
+          window.location.href = url;
+        }
+        e.preventDefault();
+      });
+    });
+  </script>
+</body>
+</html>
